@@ -1,4 +1,4 @@
-const CACHE_NAME = "french-verbs-v2";
+const CACHE_NAME = "french-verbs-v3";
 
 const APP_FILES = [
   "./",

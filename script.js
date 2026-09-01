@@ -1,56 +1,170 @@
 const tenseOrder = ['Présent', 'Imparfait', 'Passé composé', 'Futur simple'];
 const personOrder = ['io', 'tu', 'lui', 'noi', 'voi', 'loro'];
-
-const categoryMeta = {
-  auxiliary: { label: 'Auxiliaries', verbs: ['être', 'avoir'] },
-  'first group': { label: 'Group 1', verbs: ['parler', 'aimer', 'travailler', 'regarder', 'écouter', 'demander', 'trouver', 'donner', 'manger', 'commencer'] },
-  'second group': { label: 'Group 2', verbs: ['finir', 'choisir'] },
-  'third group': { label: 'Group 3', verbs: ['lire', 'écrire', 'boire', 'courir', 'croire'] },
-  'irregular/frequent': { label: 'Frequent/Irregular Verbs', verbs: ['aller', 'faire', 'venir', 'pouvoir', 'vouloir', 'devoir', 'savoir', 'prendre', 'mettre', 'dire', 'voir', 'partir', 'sortir', 'dormir', 'connaître'] }
-};
-
-const verbData = [
-  { infinitive: 'être', italian: 'essere', category: 'auxiliary', conjugations: { Présent: { io: 'suis', tu: 'es', lui: 'est', noi: 'sommes', voi: 'êtes', loro: 'sont' }, Imparfait: { io: 'étais', tu: 'étais', lui: 'était', noi: 'étions', voi: 'étiez', loro: 'étaient' }, 'Passé composé': { io: 'ai été', tu: 'as été', lui: 'a été', noi: 'avons été', voi: 'avez été', loro: 'ont été' }, 'Futur simple': { io: 'serai', tu: 'seras', lui: 'sera', noi: 'serons', voi: 'serez', loro: 'seront' } } },
-  { infinitive: 'avoir', italian: 'avere', category: 'auxiliary', conjugations: { Présent: { io: 'ai', tu: 'as', lui: 'a', noi: 'avons', voi: 'avez', loro: 'ont' }, Imparfait: { io: 'avais', tu: 'avais', lui: 'avait', noi: 'avions', voi: 'aviez', loro: 'avaient' }, 'Passé composé': { io: 'ai eu', tu: 'as eu', lui: 'a eu', noi: 'avons eu', voi: 'avez eu', loro: 'ont eu' }, 'Futur simple': { io: 'aurai', tu: 'auras', lui: 'aura', noi: 'aurons', voi: 'aurez', loro: 'auront' } } },
-  { infinitive: 'aller', italian: 'andare', category: 'irregular/frequent', conjugations: { Présent: { io: 'vais', tu: 'vas', lui: 'va', noi: 'allons', voi: 'allez', loro: 'vont' }, Imparfait: { io: 'allais', tu: 'allais', lui: 'allait', noi: 'allions', voi: 'alliez', loro: 'allaient' }, 'Passé composé': { io: 'suis allé', tu: 'es allé', lui: 'est allé', noi: 'sommes allés', voi: 'êtes allés', loro: 'sont allés' }, 'Futur simple': { io: 'irai', tu: 'iras', lui: 'ira', noi: 'irons', voi: 'irez', loro: 'iront' } } },
-  { infinitive: 'faire', italian: 'fare', category: 'irregular/frequent', conjugations: { Présent: { io: 'fais', tu: 'fais', lui: 'fait', noi: 'faisons', voi: 'faites', loro: 'font' }, Imparfait: { io: 'faisais', tu: 'faisais', lui: 'faisait', noi: 'faisions', voi: 'faisiez', loro: 'faisaient' }, 'Passé composé': { io: 'ai fait', tu: 'as fait', lui: 'a fait', noi: 'avons fait', voi: 'avez fait', loro: 'ont fait' }, 'Futur simple': { io: 'ferai', tu: 'feras', lui: 'fera', noi: 'ferons', voi: 'ferez', loro: 'feront' } } },
-  { infinitive: 'venir', italian: 'venire', category: 'irregular/frequent', conjugations: { Présent: { io: 'viens', tu: 'viens', lui: 'vient', noi: 'venons', voi: 'venez', loro: 'viennent' }, Imparfait: { io: 'venais', tu: 'venais', lui: 'venait', noi: 'venions', voi: 'veniez', loro: 'venaient' }, 'Passé composé': { io: 'suis venu', tu: 'es venu', lui: 'est venu', noi: 'sommes venus', voi: 'êtes venus', loro: 'sont venus' }, 'Futur simple': { io: 'viendrai', tu: 'viendras', lui: 'viendra', noi: 'viendrons', voi: 'viendrez', loro: 'viendront' } } },
-  { infinitive: 'pouvoir', italian: 'potere', category: 'irregular/frequent', conjugations: { Présent: { io: 'peux', tu: 'peux', lui: 'peut', noi: 'pouvons', voi: 'pouvez', loro: 'peuvent' }, Imparfait: { io: 'pouvais', tu: 'pouvais', lui: 'pouvait', noi: 'pouvions', voi: 'pouviez', loro: 'pouvaient' }, 'Passé composé': { io: 'ai pu', tu: 'as pu', lui: 'a pu', noi: 'avons pu', voi: 'avez pu', loro: 'ont pu' }, 'Futur simple': { io: 'pourrai', tu: 'pourras', lui: 'pourra', noi: 'pourrons', voi: 'pourrez', loro: 'pourront' } } },
-  { infinitive: 'vouloir', italian: 'volere', category: 'irregular/frequent', conjugations: { Présent: { io: 'veux', tu: 'veux', lui: 'veut', noi: 'voulons', voi: 'voulez', loro: 'veulent' }, Imparfait: { io: 'voulais', tu: 'voulais', lui: 'voulait', noi: 'voulions', voi: 'vouliez', loro: 'voulaient' }, 'Passé composé': { io: 'ai voulu', tu: 'as voulu', lui: 'a voulu', noi: 'avons voulu', voi: 'avez voulu', loro: 'ont voulu' }, 'Futur simple': { io: 'voudrai', tu: 'voudras', lui: 'voudra', noi: 'voudrons', voi: 'voudrez', loro: 'voudront' } } },
-  { infinitive: 'devoir', italian: 'dovere', category: 'irregular/frequent', conjugations: { Présent: { io: 'dois', tu: 'dois', lui: 'doit', noi: 'devons', voi: 'devez', loro: 'doivent' }, Imparfait: { io: 'devais', tu: 'devais', lui: 'devait', noi: 'devions', voi: 'deviez', loro: 'devaient' }, 'Passé composé': { io: 'ai dû', tu: 'as dû', lui: 'a dû', noi: 'avons dû', voi: 'avez dû', loro: 'ont dû' }, 'Futur simple': { io: 'devrai', tu: 'devras', lui: 'devra', noi: 'devrons', voi: 'devrez', loro: 'devront' } } },
-  { infinitive: 'savoir', italian: 'sapere', category: 'irregular/frequent', conjugations: { Présent: { io: 'sais', tu: 'sais', lui: 'sait', noi: 'savons', voi: 'savez', loro: 'savent' }, Imparfait: { io: 'savais', tu: 'savais', lui: 'savait', noi: 'savions', voi: 'saviez', loro: 'savaient' }, 'Passé composé': { io: 'ai su', tu: 'as su', lui: 'a su', noi: 'avons su', voi: 'avez su', loro: 'ont su' }, 'Futur simple': { io: 'saurai', tu: 'sauras', lui: 'saura', noi: 'saurons', voi: 'saurez', loro: 'sauront' } } },
-  { infinitive: 'prendre', italian: 'prendere', category: 'irregular/frequent', conjugations: { Présent: { io: 'prends', tu: 'prends', lui: 'prend', noi: 'prenons', voi: 'prenez', loro: 'prennent' }, Imparfait: { io: 'prenais', tu: 'prenais', lui: 'prenait', noi: 'prenions', voi: 'preniez', loro: 'prenaient' }, 'Passé composé': { io: 'ai pris', tu: 'as pris', lui: 'a pris', noi: 'avons pris', voi: 'avez pris', loro: 'ont pris' }, 'Futur simple': { io: 'prendrai', tu: 'prendras', lui: 'prendra', noi: 'prendrons', voi: 'prendrez', loro: 'prendront' } } },
-  { infinitive: 'mettre', italian: 'mettere', category: 'irregular/frequent', conjugations: { Présent: { io: 'mets', tu: 'mets', lui: 'met', noi: 'mettons', voi: 'mettez', loro: 'mettent' }, Imparfait: { io: 'mettais', tu: 'mettais', lui: 'mettait', noi: 'mettions', voi: 'mettiez', loro: 'mettaient' }, 'Passé composé': { io: 'ai mis', tu: 'as mis', lui: 'a mis', noi: 'avons mis', voi: 'avez mis', loro: 'ont mis' }, 'Futur simple': { io: 'mettrai', tu: 'mettras', lui: 'mettra', noi: 'mettrons', voi: 'mettrez', loro: 'mettront' } } },
-  { infinitive: 'dire', italian: 'dire', category: 'irregular/frequent', conjugations: { Présent: { io: 'dis', tu: 'dis', lui: 'dit', noi: 'disons', voi: 'dites', loro: 'disent' }, Imparfait: { io: 'disais', tu: 'disais', lui: 'disait', noi: 'disions', voi: 'disiez', loro: 'disaient' }, 'Passé composé': { io: 'ai dit', tu: 'as dit', lui: 'a dit', noi: 'avons dit', voi: 'avez dit', loro: 'ont dit' }, 'Futur simple': { io: 'dirai', tu: 'diras', lui: 'dira', noi: 'dirons', voi: 'direz', loro: 'diront' } } },
-  { infinitive: 'voir', italian: 'vedere', category: 'irregular/frequent', conjugations: { Présent: { io: 'vois', tu: 'vois', lui: 'voit', noi: 'voyons', voi: 'voyez', loro: 'voient' }, Imparfait: { io: 'voyais', tu: 'voyais', lui: 'voyait', noi: 'voyions', voi: 'voyiez', loro: 'voyaient' }, 'Passé composé': { io: 'ai vu', tu: 'as vu', lui: 'a vu', noi: 'avons vu', voi: 'avez vu', loro: 'ont vu' }, 'Futur simple': { io: 'verrai', tu: 'verras', lui: 'verra', noi: 'verrons', voi: 'verrez', loro: 'verront' } } },
-  { infinitive: 'partir', italian: 'partire', category: 'irregular/frequent', conjugations: { Présent: { io: 'pars', tu: 'pars', lui: 'part', noi: 'partons', voi: 'partez', loro: 'partent' }, Imparfait: { io: 'partais', tu: 'partais', lui: 'partait', noi: 'partions', voi: 'partiez', loro: 'partaient' }, 'Passé composé': { io: 'suis parti', tu: 'es parti', lui: 'est parti', noi: 'sommes partis', voi: 'êtes partis', loro: 'sont partis' }, 'Futur simple': { io: 'partirai', tu: 'partiras', lui: 'partira', noi: 'partirons', voi: 'partirez', loro: 'partiront' } } },
-  { infinitive: 'sortir', italian: 'uscire', category: 'irregular/frequent', conjugations: { Présent: { io: 'sors', tu: 'sors', lui: 'sort', noi: 'sortons', voi: 'sortez', loro: 'sortent' }, Imparfait: { io: 'sortais', tu: 'sortais', lui: 'sortait', noi: 'sortions', voi: 'sortiez', loro: 'sortaient' }, 'Passé composé': { io: 'suis sorti', tu: 'es sorti', lui: 'est sorti', noi: 'sommes sortis', voi: 'êtes sortis', loro: 'sont sortis' }, 'Futur simple': { io: 'sortirai', tu: 'sortiras', lui: 'sortira', noi: 'sortirons', voi: 'sortirez', loro: 'sortiront' } } },
-  { infinitive: 'dormir', italian: 'dormire', category: 'irregular/frequent', conjugations: { Présent: { io: 'dors', tu: 'dors', lui: 'dort', noi: 'dormons', voi: 'dormez', loro: 'dorment' }, Imparfait: { io: 'dormais', tu: 'dormais', lui: 'dormait', noi: 'dormions', voi: 'dormiez', loro: 'dormaient' }, 'Passé composé': { io: 'ai dormi', tu: 'as dormi', lui: 'a dormi', noi: 'avons dormi', voi: 'avez dormi', loro: 'ont dormi' }, 'Futur simple': { io: 'dormirai', tu: 'dormiras', lui: 'dormira', noi: 'dormirons', voi: 'dormirez', loro: 'dormiront' } } },
-  { infinitive: 'parler', italian: 'parlare', category: 'first group', conjugations: { Présent: { io: 'parle', tu: 'parles', lui: 'parle', noi: 'parlons', voi: 'parlez', loro: 'parlent' }, Imparfait: { io: 'parlais', tu: 'parlais', lui: 'parlait', noi: 'parlions', voi: 'parliez', loro: 'parlaient' }, 'Passé composé': { io: 'ai parlé', tu: 'as parlé', lui: 'a parlé', noi: 'avons parlé', voi: 'avez parlé', loro: 'ont parlé' }, 'Futur simple': { io: 'parlerai', tu: 'parleras', lui: 'parlera', noi: 'parlerons', voi: 'parlerez', loro: 'parleront' } } },
-  { infinitive: 'aimer', italian: 'amare', category: 'first group', conjugations: { Présent: { io: 'aime', tu: 'aimes', lui: 'aime', noi: 'aimons', voi: 'aimez', loro: 'aiment' }, Imparfait: { io: 'aimais', tu: 'aimais', lui: 'aimait', noi: 'aimions', voi: 'aimiez', loro: 'aimaient' }, 'Passé composé': { io: 'ai aimé', tu: 'as aimé', lui: 'a aimé', noi: 'avons aimé', voi: 'avez aimé', loro: 'ont aimé' }, 'Futur simple': { io: 'aimerai', tu: 'aimeras', lui: 'aimera', noi: 'aimerons', voi: 'aimerez', loro: 'aimeront' } } },
-  { infinitive: 'travailler', italian: 'lavorare', category: 'first group', conjugations: { Présent: { io: 'travaille', tu: 'travailles', lui: 'travaille', noi: 'travaillons', voi: 'travaillez', loro: 'travaillent' }, Imparfait: { io: 'travaillais', tu: 'travaillais', lui: 'travaillait', noi: 'travaillions', voi: 'travailliez', loro: 'travaillaient' }, 'Passé composé': { io: 'ai travaillé', tu: 'as travaillé', lui: 'a travaillé', noi: 'avons travaillé', voi: 'avez travaillé', loro: 'ont travaillé' }, 'Futur simple': { io: 'travaillerai', tu: 'travailleras', lui: 'travaillera', noi: 'travaillerons', voi: 'travaillerez', loro: 'travailleront' } } },
-  { infinitive: 'regarder', italian: 'guardare', category: 'first group', conjugations: { Présent: { io: 'regarde', tu: 'regardes', lui: 'regarde', noi: 'regardons', voi: 'regardez', loro: 'regardent' }, Imparfait: { io: 'regardais', tu: 'regardais', lui: 'regardait', noi: 'regardions', voi: 'regardiez', loro: 'regardaient' }, 'Passé composé': { io: 'ai regardé', tu: 'as regardé', lui: 'a regardé', noi: 'avons regardé', voi: 'avez regardé', loro: 'ont regardé' }, 'Futur simple': { io: 'regarderai', tu: 'regarderas', lui: 'regardera', noi: 'regarderons', voi: 'regarderez', loro: 'regarderont' } } },
-  { infinitive: 'écouter', italian: 'ascoltare', category: 'first group', conjugations: { Présent: { io: 'écoute', tu: 'écoutes', lui: 'écoute', noi: 'écoutons', voi: 'écoutez', loro: 'écoutent' }, Imparfait: { io: 'écoutais', tu: 'écoutais', lui: 'écoutait', noi: 'écoutions', voi: 'écoutiez', loro: 'écoutaient' }, 'Passé composé': { io: 'ai écouté', tu: 'as écouté', lui: 'a écouté', noi: 'avons écouté', voi: 'avez écouté', loro: 'ont écouté' }, 'Futur simple': { io: 'écouterai', tu: 'écouteras', lui: 'écoutera', noi: 'écouterons', voi: 'écouterez', loro: 'écouteront' } } },
-  { infinitive: 'demander', italian: 'chiedere', category: 'first group', conjugations: { Présent: { io: 'demande', tu: 'demandes', lui: 'demande', noi: 'demandons', voi: 'demandez', loro: 'demandent' }, Imparfait: { io: 'demandais', tu: 'demandais', lui: 'demandait', noi: 'demandions', voi: 'demandiez', loro: 'demandaient' }, 'Passé composé': { io: 'ai demandé', tu: 'as demandé', lui: 'a demandé', noi: 'avons demandé', voi: 'avez demandé', loro: 'ont demandé' }, 'Futur simple': { io: 'demanderai', tu: 'demanderas', lui: 'demandera', noi: 'demanderons', voi: 'demanderez', loro: 'demanderont' } } },
-  { infinitive: 'trouver', italian: 'trovare', category: 'first group', conjugations: { Présent: { io: 'trouve', tu: 'trouves', lui: 'trouve', noi: 'trouvons', voi: 'trouvez', loro: 'trouvent' }, Imparfait: { io: 'trouvais', tu: 'trouvais', lui: 'trouvait', noi: 'trouvions', voi: 'trouviez', loro: 'trouvaient' }, 'Passé composé': { io: 'ai trouvé', tu: 'as trouvé', lui: 'a trouvé', noi: 'avons trouvé', voi: 'avez trouvé', loro: 'ont trouvé' }, 'Futur simple': { io: 'trouverai', tu: 'trouveras', lui: 'trouvera', noi: 'trouverons', voi: 'trouverez', loro: 'trouveront' } } },
-  { infinitive: 'donner', italian: 'dare', category: 'first group', conjugations: { Présent: { io: 'donne', tu: 'donnes', lui: 'donne', noi: 'donnons', voi: 'donnez', loro: 'donnent' }, Imparfait: { io: 'donnais', tu: 'donnais', lui: 'donnait', noi: 'donnions', voi: 'donniez', loro: 'donnaient' }, 'Passé composé': { io: 'ai donné', tu: 'as donné', lui: 'a donné', noi: 'avons donné', voi: 'avez donné', loro: 'ont donné' }, 'Futur simple': { io: 'donnerai', tu: 'donneras', lui: 'donnera', noi: 'donnerons', voi: 'donnerez', loro: 'donneront' } } },
-  { infinitive: 'manger', italian: 'mangiare', category: 'first group', conjugations: { Présent: { io: 'mange', tu: 'manges', lui: 'mange', noi: 'mangeons', voi: 'mangez', loro: 'mangent' }, Imparfait: { io: 'mangeais', tu: 'mangeais', lui: 'mangeait', noi: 'mangions', voi: 'mangiez', loro: 'mangeaient' }, 'Passé composé': { io: 'ai mangé', tu: 'as mangé', lui: 'a mangé', noi: 'avons mangé', voi: 'avez mangé', loro: 'ont mangé' }, 'Futur simple': { io: 'mangerai', tu: 'mangeras', lui: 'mangera', noi: 'mangerons', voi: 'mangerez', loro: 'mangeront' } } },
-  { infinitive: 'commencer', italian: 'cominciare', category: 'first group', conjugations: { Présent: { io: 'commence', tu: 'commences', lui: 'commence', noi: 'commençons', voi: 'commencez', loro: 'commencent' }, Imparfait: { io: 'commençais', tu: 'commençais', lui: 'commençait', noi: 'commencions', voi: 'commenciez', loro: 'commençaient' }, 'Passé composé': { io: 'ai commencé', tu: 'as commencé', lui: 'a commencé', noi: 'avons commencé', voi: 'avez commencé', loro: 'ont commencé' }, 'Futur simple': { io: 'commencerai', tu: 'commenceras', lui: 'commencera', noi: 'commencerons', voi: 'commencerez', loro: 'commenceront' } } },
-  { infinitive: 'finir', italian: 'finire', category: 'second group', conjugations: { Présent: { io: 'finis', tu: 'finis', lui: 'finit', noi: 'finissons', voi: 'finissez', loro: 'finissent' }, Imparfait: { io: 'finissais', tu: 'finissais', lui: 'finissait', noi: 'finissions', voi: 'finissiez', loro: 'finissaient' }, 'Passé composé': { io: 'ai fini', tu: 'as fini', lui: 'a fini', noi: 'avons fini', voi: 'avez fini', loro: 'ont fini' }, 'Futur simple': { io: 'finirai', tu: 'finiras', lui: 'finira', noi: 'finirons', voi: 'finirez', loro: 'finiront' } } },
-  { infinitive: 'choisir', italian: 'scegliere', category: 'second group', conjugations: { Présent: { io: 'choisis', tu: 'choisis', lui: 'choisit', noi: 'choisissons', voi: 'choisissez', loro: 'choisissent' }, Imparfait: { io: 'choisissais', tu: 'choisissais', lui: 'choisissait', noi: 'choisissions', voi: 'choisissiez', loro: 'choisissaient' }, 'Passé composé': { io: 'ai choisi', tu: 'as choisi', lui: 'a choisi', noi: 'avons choisi', voi: 'avez choisi', loro: 'ont choisi' }, 'Futur simple': { io: 'choisirai', tu: 'choisiras', lui: 'choisira', noi: 'choisirons', voi: 'choisirez', loro: 'choisiront' } } },
-  { infinitive: 'lire', italian: 'leggere', category: 'third group', conjugations: { Présent: { io: 'lis', tu: 'lis', lui: 'lit', noi: 'lisons', voi: 'lisez', loro: 'lisent' }, Imparfait: { io: 'lisais', tu: 'lisais', lui: 'lisait', noi: 'lisions', voi: 'lisiez', loro: 'lisaient' }, 'Passé composé': { io: 'ai lu', tu: 'as lu', lui: 'a lu', noi: 'avons lu', voi: 'avez lu', loro: 'ont lu' }, 'Futur simple': { io: 'lirai', tu: 'liras', lui: 'lira', noi: 'lirons', voi: 'lirez', loro: 'liront' } } },
-  { infinitive: 'écrire', italian: 'scrivere', category: 'third group', conjugations: { Présent: { io: 'écris', tu: 'écris', lui: 'écrit', noi: 'écrivons', voi: 'écrivez', loro: 'écrivent' }, Imparfait: { io: 'écrivais', tu: 'écrivais', lui: 'écrivait', noi: 'écrivions', voi: 'écriviez', loro: 'écrivaient' }, 'Passé composé': { io: 'ai écrit', tu: 'as écrit', lui: 'a écrit', noi: 'avons écrit', voi: 'avez écrit', loro: 'ont écrit' }, 'Futur simple': { io: 'écrirai', tu: 'écriras', lui: 'écrira', noi: 'écrirons', voi: 'écrirez', loro: 'écriront' } } },
-  { infinitive: 'boire', italian: 'bere', category: 'third group', conjugations: { Présent: { io: 'bois', tu: 'bois', lui: 'boit', noi: 'buvons', voi: 'buvez', loro: 'boivent' }, Imparfait: { io: 'buvais', tu: 'buvais', lui: 'buvait', noi: 'buvions', voi: 'buviez', loro: 'buvaient' }, 'Passé composé': { io: 'ai bu', tu: 'as bu', lui: 'a bu', noi: 'avons bu', voi: 'avez bu', loro: 'ont bu' }, 'Futur simple': { io: 'boirai', tu: 'boiras', lui: 'boira', noi: 'boirons', voi: 'boirez', loro: 'boiront' } } },
-  { infinitive: 'courir', italian: 'correre', category: 'third group', conjugations: { Présent: { io: 'cours', tu: 'cours', lui: 'court', noi: 'courons', voi: 'courez', loro: 'courent' }, Imparfait: { io: 'courais', tu: 'courais', lui: 'courait', noi: 'courions', voi: 'couriez', loro: 'couraient' }, 'Passé composé': { io: 'ai couru', tu: 'as couru', lui: 'a couru', noi: 'avons couru', voi: 'avez couru', loro: 'ont couru' }, 'Futur simple': { io: 'courrai', tu: 'courras', lui: 'courra', noi: 'courrons', voi: 'courrez', loro: 'courront' } } },
-  { infinitive: 'croire', italian: 'credere', category: 'third group', conjugations: { Présent: { io: 'crois', tu: 'crois', lui: 'croit', noi: 'croyons', voi: 'croyez', loro: 'croient' }, Imparfait: { io: 'croyais', tu: 'croyais', lui: 'croyait', noi: 'croyions', voi: 'croyiez', loro: 'croyaient' }, 'Passé composé': { io: 'ai cru', tu: 'as cru', lui: 'a cru', noi: 'avons cru', voi: 'avez cru', loro: 'ont cru' }, 'Futur simple': { io: 'croirai', tu: 'croiras', lui: 'croira', noi: 'croirons', voi: 'croirez', loro: 'croiront' } } },
-  { infinitive: 'connaître', italian: 'conoscere', category: 'irregular/frequent', conjugations: { Présent: { io: 'connais', tu: 'connais', lui: 'connaît', noi: 'connaissons', voi: 'connaissez', loro: 'connaissent' }, Imparfait: { io: 'connaissais', tu: 'connaissais', lui: 'connaissait', noi: 'connaissions', voi: 'connaissiez', loro: 'connaissaient' }, 'Passé composé': { io: 'ai connu', tu: 'as connu', lui: 'a connu', noi: 'avons connu', voi: 'avez connu', loro: 'ont connu' }, 'Futur simple': { io: 'connaîtrai', tu: 'connaîtras', lui: 'connaîtra', noi: 'connaîtrons', voi: 'connaîtrez', loro: 'connaîtront' } } }
-];
+const questionCounts = [10, 20, 30, 50];
 
 const tenseMap = { Présent: 'Présent', Imparfait: 'Imparfait', 'Passé composé': 'Passé composé', 'Futur simple': 'Futur simple' };
 const personMap = { io: 'io', tu: 'tu', lui: 'lui', noi: 'noi', voi: 'voi', loro: 'loro' };
-const allTenses = Object.keys(tenseMap);
 const allPersons = Object.keys(personMap);
-const questionCounts = [10, 20, 30, 50];
+let allTenses = Object.keys(tenseMap);
+
+let categoryMeta = {};
+let verbData = [];
+let verbGroups = [];
+
+function getPersonKeyFromForm(form) {
+  if (!form || typeof form !== 'object') {
+    return 'lui';
+  }
+
+  const personValue = Number(form.person ?? 0);
+  const numberValue = String(form.number || '').toLowerCase();
+  const genderValue = String(form.gender || '').toLowerCase();
+
+  if (personValue === 1 || form.person === '1') return numberValue === 'plural' ? 'noi' : 'io';
+  if (personValue === 2 || form.person === '2') return numberValue === 'plural' ? 'voi' : 'tu';
+  if (personValue === 3 || form.person === '3') return genderValue === 'f' ? 'lei' : 'lui';
+  if (personValue === 4 || form.person === '4') return 'noi';
+  if (personValue === 5 || form.person === '5') return 'voi';
+  if (personValue === 6 || form.person === '6') return genderValue === 'f' ? 'loro_f' : 'loro';
+
+  const text = String(form.person || '').toLowerCase();
+  if (text === 'io' || text === 'je') return 'io';
+  if (text === 'tu') return 'tu';
+  if (text === 'lui') return 'lui';
+  if (text === 'lei') return 'lei';
+  if (text === 'noi') return 'noi';
+  if (text === 'voi') return 'voi';
+  if (text === 'loro') return 'loro';
+  if (text === 'loro_f') return 'loro_f';
+
+  return numberValue === 'plural' ? 'loro' : 'lui';
+}
+
+function normalizeLinguisticData(rawData) {
+  if (!rawData || !Array.isArray(rawData.verbs) || rawData.verbs.length === 0) {
+    return null;
+  }
+
+  const normalizedCategories = Array.isArray(rawData.categories) && rawData.categories.length > 0
+    ? rawData.categories.reduce((accumulator, category) => {
+        accumulator[category.id] = { label: category.label, verbs: category.verbs || [] };
+        return accumulator;
+      }, {})
+    : {};
+
+  const processedVerbs = rawData.verbs.map((verb) => {
+    const forms = (verb.forms || []).map((form) => ({
+      ...form,
+      person: Number(form.person ?? 0),
+      number: String(form.number ?? 'singular'),
+      gender: form.gender ?? null,
+      tense: form.tense || 'Présent',
+      verb: form.verb || verb.infinitive,
+      italian: String(form.italian || ''),
+      french: String(form.french || ''),
+    }));
+
+    const categoryId = verb.category || Object.keys(normalizedCategories).find((id) => (normalizedCategories[id].verbs || []).includes(verb.infinitive)) || 'uncategorized';
+
+    return {
+      infinitive: verb.infinitive,
+      italian: verb.italian || '',
+      category: categoryId,
+      forms,
+    };
+  });
+
+  const mergedCategories = { ...normalizedCategories };
+  processedVerbs.forEach((verb) => {
+    if (!mergedCategories[verb.category]) {
+      mergedCategories[verb.category] = { label: verb.category, verbs: [] };
+    }
+    if (!mergedCategories[verb.category].verbs.includes(verb.infinitive)) {
+      mergedCategories[verb.category].verbs.push(verb.infinitive);
+    }
+  });
+
+  const allTenseNames = Array.from(new Set(processedVerbs.flatMap((verb) => (verb.forms || []).map((form) => form.tense))));
+
+  return {
+    categoryMeta: mergedCategories,
+    verbData: processedVerbs,
+    verbGroups: Object.entries(mergedCategories).map(([id, metadata]) => ({
+      id,
+      label: metadata.label,
+      verbs: processedVerbs.filter((verb) => verb.category === id).map((verb) => ({
+        infinitive: verb.infinitive,
+        italian: verb.italian,
+        category: verb.category,
+      })),
+    })),
+    allTenses: allTenseNames,
+  };
+}
+
+function applyLinguisticData(rawData) {
+  const normalized = normalizeLinguisticData(rawData);
+  if (!normalized) {
+    return false;
+  }
+
+  categoryMeta = normalized.categoryMeta;
+  verbData = normalized.verbData;
+  verbGroups = normalized.verbGroups;
+  allTenses = normalized.allTenses;
+  return true;
+}
+
+function loadLinguisticDataSync() {
+  if (typeof require === 'function' && typeof module !== 'undefined' && module.exports) {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const dataFilePath = path.join(__dirname, 'data', 'french-verbs.json');
+
+    if (fs.existsSync(dataFilePath)) {
+      return JSON.parse(fs.readFileSync(dataFilePath, 'utf8'));
+    }
+  }
+
+  return null;
+}
+
+async function loadLinguisticDataAsync() {
+  if (typeof fetch !== 'function') {
+    return false;
+  }
+
+  try {
+    const response = await fetch('./data/french-verbs.json');
+    if (!response.ok) {
+      return false;
+    }
+    const rawData = await response.json();
+    return applyLinguisticData(rawData);
+  } catch (error) {
+    return false;
+  }
+}
+
+const dataLoadResult = loadLinguisticDataSync();
+if (dataLoadResult) {
+  applyLinguisticData(dataLoadResult);
+}
+
+function ensureLoadedSelectionUI() {
+  if (verbGroups.length > 0 && (!elements.verbGroupsContainer || elements.verbGroupsContainer.children.length === 0)) {
+    initializeExerciseConfig();
+    return;
+  }
+
+  if (verbGroups.length === 0 && typeof document !== 'undefined' && typeof fetch === 'function') {
+    loadLinguisticDataAsync().then((loaded) => {
+      if (loaded) {
+        initializeExerciseConfig();
+      }
+    }).catch(() => {});
+  }
+}
 
 const state = {
   selectedVerbIds: new Set(),
@@ -69,12 +183,6 @@ const state = {
   studyTense: 'Présent',
   isConjugationVisible: false,
 };
-
-const verbGroups = Object.entries(categoryMeta).map(([id, metadata]) => ({
-  id,
-  label: metadata.label,
-  verbs: verbData.filter((verb) => verb.category === id),
-}));
 
 const elements = {
   verbGroupsContainer: typeof document !== 'undefined' ? document.getElementById('verbGroupsContainer') : null,
@@ -115,19 +223,23 @@ const elements = {
 const persons = [
   { key: 'io', italian: 'io' },
   { key: 'tu', italian: 'tu' },
-  { key: 'lui', italian: 'lui / lei' },
+  { key: 'lui', italian: 'lui' },
+  { key: 'lei', italian: 'lei' },
   { key: 'noi', italian: 'noi' },
   { key: 'voi', italian: 'voi' },
-  { key: 'loro', italian: 'loro' }
+  { key: 'loro', italian: 'loro' },
+  { key: 'loro_f', italian: 'loro' },
 ];
 
 const frenchPersonLabels = {
   io: 'je',
   tu: 'tu',
-  lui: 'il / elle',
+  lui: 'il',
+  lei: 'elle',
   noi: 'nous',
   voi: 'vous',
-  loro: 'ils / elles',
+  loro: 'ils',
+  loro_f: 'elles',
 };
 
 function getCategories() {
@@ -167,22 +279,53 @@ function formatConjugationRow(personKey, formValue) {
   return cleanValue;
 }
 
+function getVerbData(verbInfinitive) {
+  return verbData.find((entry) => entry.infinitive === verbInfinitive) || null;
+}
+
+function sortFormsForDisplay(forms) {
+  return [...forms].sort((left, right) => {
+    if (left.number !== right.number) {
+      return left.number === 'singular' ? -1 : 1;
+    }
+    if (left.person !== right.person) {
+      return left.person - right.person;
+    }
+    if ((left.gender || 'null') !== (right.gender || 'null')) {
+      return String(left.gender || 'null').localeCompare(String(right.gender || 'null'));
+    }
+    return String(left.french || '').localeCompare(String(right.french || ''));
+  });
+}
+
 function getConjugationRows(verbInfinitive, tenseName) {
-  const verb = verbData.find((entry) => entry.infinitive === verbInfinitive);
-  if (!verb || !verb.conjugations || !verb.conjugations[tenseName]) {
+  const verb = getVerbData(verbInfinitive);
+  if (!verb) {
     return [];
   }
 
-  return personOrder.map((personKey) => ({
-    key: personKey,
-    label: frenchPersonLabels[personKey],
-    value: formatConjugationRow(personKey, verb.conjugations[tenseName][personKey]),
-    rawValue: verb.conjugations[tenseName][personKey],
-  }));
+  const forms = sortFormsForDisplay((verb.forms || []).filter((form) => form.tense === tenseName));
+  if (!forms.length) {
+    return [];
+  }
+
+  return forms.map((form) => {
+    const key = getPersonKeyFromForm(form);
+    return {
+      key,
+      label: frenchPersonLabels[key] || form.italian || form.person,
+      value: String(form.french || '').trim(),
+      rawValue: String(form.french || '').trim(),
+      italian: String(form.italian || '').trim(),
+      french: String(form.french || '').trim(),
+      gender: form.gender || null,
+      form,
+    };
+  });
 }
 
 function getStudyCardData(verbInfinitive, tenseName) {
-  const verb = verbData.find((entry) => entry.infinitive === verbInfinitive);
+  const verb = getVerbData(verbInfinitive);
   if (!verb) {
     return null;
   }
@@ -355,12 +498,15 @@ function updateStartButtonState() {
 }
 
 function initializeExerciseConfig() {
+  state.selectedVerbIds.clear();
+  state.selectedTenseNames.clear();
+  state.selectedQuestionCount = 20;
+  state.quizTotal = state.selectedQuestionCount;
+
   verbGroups.forEach((group) => {
     group.verbs.forEach((verb) => state.selectedVerbIds.add(verb.infinitive));
   });
   allTenses.forEach((tense) => state.selectedTenseNames.add(tense));
-  state.selectedQuestionCount = 20;
-  state.quizTotal = state.selectedQuestionCount;
 
   renderVerbSelection();
   renderTenseSelection();
@@ -415,9 +561,10 @@ function buildQuizQuestions({
       selectedPerson = fallbackPerson;
     }
 
-    const answer = selectedVerb.conjugations[selectedTense][selectedPerson.key];
-    const validAnswers = buildValidAnswers(selectedPerson.key, answer);
-    const fullAnswer = validAnswers.length > 0 ? validAnswers[0] : '';
+    const formRecord = selectedVerb.forms.find((form) => form.tense === selectedTense && getPersonKeyFromForm(form) === selectedPerson.key);
+    const answer = formRecord ? formRecord.french : '';
+    const validAnswers = answer ? [answer] : [];
+    const fullAnswer = answer;
     const question = {
       verb: { ...selectedVerb, id: selectedVerb.infinitive },
       tense: selectedTense,
@@ -425,8 +572,9 @@ function buildQuizQuestions({
       answer,
       fullAnswer,
       validAnswers,
-      prompt: `${selectedPerson.italian} ...`,
-      key: `${selectedVerb.infinitive}|${selectedTense}|${selectedPerson.key}`,
+      prompt: formRecord ? formRecord.italian : `${selectedPerson.italian} ...`,
+      key: formRecord ? `${selectedVerb.infinitive}|${selectedTense}|${selectedPerson.key}|${formRecord.gender || 'null'}` : `${selectedVerb.infinitive}|${selectedTense}|${selectedPerson.key}`,
+      form: formRecord || null,
     };
 
     questions.push(question);
@@ -465,41 +613,15 @@ function startsWithVowelOrH(str) {
 }
 
 function buildValidAnswers(personKey, conjugatedForm) {
-  const conjugated = String(conjugatedForm || '').trim();
-  if (!conjugated) return [];
-
-  const answers = [];
-
-  if (personKey === 'io') {
-    // je: elide only if conjugated form starts with vowel or h
-    if (startsWithVowelOrH(conjugated)) {
-      answers.push(`j'${conjugated}`);
-    } else {
-      answers.push(`je ${conjugated}`);
-    }
-  } else if (personKey === 'tu') {
-    answers.push(`tu ${conjugated}`);
-  } else if (personKey === 'lui') {
-    // Third person singular: accept both il and elle
-    answers.push(`il ${conjugated}`);
-    answers.push(`elle ${conjugated}`);
-  } else if (personKey === 'noi') {
-    answers.push(`nous ${conjugated}`);
-  } else if (personKey === 'voi') {
-    answers.push(`vous ${conjugated}`);
-  } else if (personKey === 'loro') {
-    // Third person plural: accept both ils and elles
-    answers.push(`ils ${conjugated}`);
-    answers.push(`elles ${conjugated}`);
-  }
-
-  return answers.length > 0 ? answers : [conjugated];
+  const value = String(conjugatedForm || '').trim();
+  return value ? [value] : [];
 }
 
 function buildFullFrenchAnswer(personKey, conjugatedForm) {
-  const answers = buildValidAnswers(personKey, conjugatedForm);
-  return answers.length > 0 ? answers[0] : '';
+  const value = String(conjugatedForm || '').trim();
+  return value;
 }
+
 function canUseSpeechSynthesis() {
   if (typeof window === 'undefined') return false;
   return Boolean(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function');
@@ -653,8 +775,10 @@ function buildConjugationTableMarkup(verbInfinitive, tenseName, activePersonKey 
     const highlightClass = activePersonKey && row.key === activePersonKey ? 'is-highlighted' : '';
     return `
       <tr class="${highlightClass}">
-        <th>${row.label}</th>
-        <td>${row.value}</td>
+        <td>${row.italian || ''}</td>
+        <td>
+          <strong class="study-row-french" data-speech-text="${escapeHtmlAttribute(row.french || row.value)}">${row.french || row.value}</strong>
+        </td>
       </tr>
     `;
   }).join('');
@@ -665,6 +789,12 @@ function buildConjugationTableMarkup(verbInfinitive, tenseName, activePersonKey 
       <span>${tenseName}</span>
     </div>
     <table class="conjugation-table">
+      <thead>
+        <tr>
+          <th>Italian</th>
+          <th>French</th>
+        </tr>
+      </thead>
       <tbody>
         ${tableRows}
       </tbody>
@@ -724,11 +854,7 @@ function checkAnswer() {
       elements.scorePill.textContent = String(state.score);
     }
     if (elements.showConjugationButton) {
-      elements.showConjugationButton.classList.add('hidden');
-    }
-    if (elements.conjugationSheet) {
-      elements.conjugationSheet.classList.add('hidden');
-      elements.conjugationSheet.innerHTML = '';
+      elements.showConjugationButton.classList.remove('hidden');
     }
   } else {
     state.incorrectAnswers += 1;
@@ -736,10 +862,8 @@ function checkAnswer() {
       elements.feedback.classList.remove('hidden');
       elements.feedback.classList.add('incorrect');
       elements.feedback.classList.remove('correct');
-      const correctAnswersText = state.currentQuestion.validAnswers
-        .map((answer) => `  • ${answer}`)
-        .join('\n');
-      elements.feedback.textContent = `❌ Incorrect.\nCorrect answers:\n${correctAnswersText}`;
+      const correctAnswer = state.currentQuestion.fullAnswer;
+      elements.feedback.textContent = `❌ Incorrect. Correct answer: ${correctAnswer}`;
     }
     if (elements.showConjugationButton) {
       elements.showConjugationButton.classList.remove('hidden');
@@ -854,10 +978,11 @@ function renderStudyScreen() {
   const tableRows = studyCard.rows.length
     ? studyCard.rows.map((row) => `
       <tr>
-        <th>${row.label}</th>
+        <td>${row.italian || ''}</td>
         <td>
-          <span>${row.value}</span>
-          <button class="speaker-btn study-speaker-btn" type="button" aria-label="Pronuncia ${row.label} ${row.value}" data-speech-text="${escapeHtmlAttribute(buildFullFrenchAnswer(row.key, row.value))}">🔊</button>
+<div class="study-row-main">
+  <strong class="study-row-french" data-speech-text="${escapeHtmlAttribute(row.french || row.value)}">${row.french || row.value}</strong>
+</div>
         </td>
       </tr>
     `).join('')
@@ -873,6 +998,12 @@ function renderStudyScreen() {
     </div>
     <div class="study-tense">${studyCard.tense}</div>
     <table class="conjugation-table study-table">
+      <thead>
+        <tr>
+          <th>Italian</th>
+          <th>French</th>
+        </tr>
+      </thead>
       <tbody>
         ${tableRows}
       </tbody>
@@ -911,7 +1042,15 @@ if (typeof module !== 'undefined') {
   };
 }
 
-initializeExerciseConfig();
+if (verbGroups.length > 0) {
+  initializeExerciseConfig();
+} else if (typeof document !== 'undefined' && typeof fetch === 'function') {
+  loadLinguisticDataAsync().then((loaded) => {
+    if (loaded) {
+      initializeExerciseConfig();
+    }
+  }).catch(() => {});
+}
 
 if (typeof document !== 'undefined') {
   if (elements.startExerciseButton) {
@@ -943,24 +1082,38 @@ if (typeof document !== 'undefined') {
     });
   }
 
-  if (elements.studyConjugationCard) {
-    elements.studyConjugationCard.addEventListener('click', (event) => {
-      const speakerButton = event.target.closest('.study-speaker-btn');
-      if (!speakerButton) return;
+// fix to have pronunciation when you click on the french item
 
-      event.preventDefault();
-      event.stopPropagation();
-      speakFrenchText(speakerButton.dataset.speechText);
-    });
-  }
+if (elements.studyConjugationCard) {
+  elements.studyConjugationCard.addEventListener('click', (event) => {
+    const frenchPhrase = event.target.closest('.study-row-french');
+    if (!frenchPhrase) return;
 
-  if (elements.submitAnswerButton) {
-    elements.submitAnswerButton.addEventListener('click', () => {
-      if (!state.isAnswered) {
-        checkAnswer();
-      }
-    });
-  }
+    event.preventDefault();
+    event.stopPropagation();
+    speakFrenchText(frenchPhrase.dataset.speechText);
+  });
+}
+
+// fix to have pronunciation in the "conjugation page"
+if (elements.conjugationSheet) {
+  elements.conjugationSheet.addEventListener('click', (event) => {
+    const frenchPhrase = event.target.closest('.study-row-french');
+    if (!frenchPhrase) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    speakFrenchText(frenchPhrase.dataset.speechText);
+  });
+}
+
+if (elements.submitAnswerButton) {
+  elements.submitAnswerButton.addEventListener('click', () => {
+    if (!state.isAnswered) {
+      checkAnswer();
+    }
+  });
+}
 
   if (elements.answerPronunciationButton) {
     elements.answerPronunciationButton.addEventListener('click', () => {
@@ -1039,19 +1192,20 @@ if (typeof document !== 'undefined') {
   renderStudyScreen();
   showScreen('home');
 }
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
+
+if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register("./service-worker.js")
+      .register('./service-worker.js')
       .then((registration) => {
         console.log(
-          "French Verbs service worker registered:",
+          'French Verbs service worker registered:',
           registration.scope
         );
       })
       .catch((error) => {
         console.error(
-          "French Verbs service worker registration failed:",
+          'French Verbs service worker registration failed:',
           error
         );
       });
