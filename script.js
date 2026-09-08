@@ -200,7 +200,7 @@ const elements = {
   questionTotal: typeof document !== 'undefined' ? document.getElementById('questionTotal') : null,
   scorePill: typeof document !== 'undefined' ? document.getElementById('scorePill') : null,
   questionPrompt: typeof document !== 'undefined' ? document.getElementById('questionPrompt') : null,
-  questionMeta: typeof document !== 'undefined' ? document.getElementById('questionMeta') : null,
+questionMeta: typeof document !== 'undefined' ? document.getElementById('questionMeta') : null,
   answerInput: typeof document !== 'undefined' ? document.getElementById('answerInput') : null,
   submitAnswerButton: typeof document !== 'undefined' ? document.getElementById('submitAnswerButton') : null,
   showConjugationButton: typeof document !== 'undefined' ? document.getElementById('showConjugationButton') : null,
@@ -758,9 +758,14 @@ function renderQuestion() {
     elements.questionTotal.textContent = String(getQuizTotal());
   }
   elements.scorePill.textContent = String(state.score);
-  elements.questionPrompt.textContent = state.currentQuestion.prompt;
-  elements.questionMeta.textContent = `Verb: ${state.currentQuestion.verb.infinitive} • Tense: ${state.currentQuestion.tense}`;
-  resetQuestionState();
+elements.questionPrompt.textContent = state.currentQuestion.prompt;
+elements.questionMeta.innerHTML = `Verb: <button class="hint-lightbulb" type="button" aria-label="Show verb hint">💡</button> • Tense: ${state.currentQuestion.tense}`;
+
+elements.questionMeta.querySelector('.hint-lightbulb').addEventListener('click', () => {
+  elements.questionMeta.innerHTML = `Verb: ${state.currentQuestion.verb.infinitive} • Tense: ${state.currentQuestion.tense}`;
+});
+
+resetQuestionState();
   elements.answerInput.focus();
 }
 
@@ -1122,6 +1127,8 @@ if (elements.submitAnswerButton) {
       }
     });
   }
+
+
 
   if (elements.showConjugationButton) {
     elements.showConjugationButton.addEventListener('click', () => {

@@ -551,3 +551,19 @@ h2 {
     min-height: 820px;
   }
 }
+
+.hint-lightbulb {
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1;
+  vertical-align: baseline;
+}
+
+.hint-lightbulb:hover {
+  background: transparent;
+}
