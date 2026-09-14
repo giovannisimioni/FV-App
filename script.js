@@ -185,6 +185,8 @@ const state = {
 };
 
 const elements = {
+  startExerciseButton: document.getElementById('startExerciseButton'),
+learnSentencesButton: document.getElementById('learnSentencesButton'),
   verbGroupsContainer: typeof document !== 'undefined' ? document.getElementById('verbGroupsContainer') : null,
   tenseSelectionContainer: typeof document !== 'undefined' ? document.getElementById('tenseSelectionContainer') : null,
   questionCountContainer: typeof document !== 'undefined' ? document.getElementById('questionCountContainer') : null,
@@ -1067,6 +1069,13 @@ if (typeof document !== 'undefined') {
       showScreen('study');
     });
   }
+
+  if (elements.learnSentencesButton) {
+    elements.learnSentencesButton.addEventListener('click', () => {
+      window.location.href = 'sentences.html';
+    });
+  }
+
   if (elements.studyBackButton) {
     elements.studyBackButton.addEventListener('click', () => {
       showScreen('home');

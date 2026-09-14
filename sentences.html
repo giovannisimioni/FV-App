@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Learn Sentences</title>
+    <meta
+      name="description"
+      content="Learn useful French sentences for everyday and professional situations."
+    />
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+  rel="stylesheet"
+/>
+
+<link rel="stylesheet" href="styles.css" />
+
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#1F4B99" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="French Verbs" />
+
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
+<link rel="apple-touch-icon" sizes="120x120" href="icons/icon-120.png" />
+```
+
+  </head>
+
+  <body>
+    <main class="app-shell" aria-label="Learn Sentences app">
+      <section class="screen active" aria-label="Learn Sentences screen">
+        <div class="quiz-topbar">
+          <a href="./" class="ghost-btn">← Home</a>
+
+
+      <div class="quiz-meta">
+        <span>Learn Sentences</span>
+      </div>
+    </div>
+
+    <header class="hero">
+      <p class="eyebrow">Practice</p>
+      <h1>Learn Sentences</h1>
+      <p class="subtitle">Useful French sentences for everyday situations</p>
+    </header>
+
+    <div class="question-card">
+      <p class="question-label">Italian</p>
+
+      <h2 id="sentenceItalian" aria-live="polite">
+        Caricamento...
+      </h2>
+
+      <div id="sentenceFrench" class="sentence-french hidden"></div>
+
+      <button id="learnSentenceButton" class="primary-btn" type="button">
+        Learn
+      </button>
+
+      <button
+        id="nextSentenceButton"
+        class="secondary-btn hidden"
+        type="button"
+      >
+        Next sentence
+      </button>
+    </div>
+  </section>
+</main>
+
+<script src="sentences.js?v=2"></script>
+
+
+  </body>
+</html>

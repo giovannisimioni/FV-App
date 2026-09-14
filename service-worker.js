@@ -1,10 +1,14 @@
-const CACHE_NAME = "french-verbs-v4";
+const CACHE_NAME = "french-verbs-v6";
 
 const APP_FILES = [
   "./",
   "./index.html",
+  "./sentences.html",
   "./styles.css",
   "./script.js",
+  "./sentences.js",
+  "./data/french-verbs.json",
+  "./data/french-sentences.json",
   "./manifest.webmanifest",
   "./icons/icon-120.png",
   "./icons/icon-180.png",
@@ -17,14 +21,12 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES))
   );
 
-  // Make the new service worker activate immediately.
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     Promise.all([
-      // Remove caches belonging to previous versions.
       caches.keys().then((keys) =>
         Promise.all(
           keys
@@ -32,28 +34,52 @@ self.addEventListener("activate", (event) => {
             .map((key) => caches.delete(key))
         )
       ),
-
-      // Take control of already-open pages immediately.
       self.clients.claim()
     ])
   );
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") {
+  if (event.request.method !== "GET") return;
+
+  const requestUrl = new URL(event.request.url);
+
+  // HTML, JavaScript and JSON: try the network first.
+  // This prevents old versions from getting stuck in the cache.
+  if (
+    requestUrl.pathname.endsWith(".html") ||
+    requestUrl.pathname.endsWith(".js") ||
+    requestUrl.pathname.endsWith(".json")
+  ) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.ok) {
+            const responseToCache = networkResponse.clone();
+
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
+    );
+
     return;
   }
 
+  // Other files: cache first, then network.
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       return (
         cachedResponse ||
         fetch(event.request).then((networkResponse) => {
-          // Cache successful same-origin responses for future offline use.
           if (
             networkResponse &&
             networkResponse.ok &&
-            new URL(event.request.url).origin === self.location.origin
+            requestUrl.origin === self.location.origin
           ) {
             const responseToCache = networkResponse.clone();
 
@@ -63,7 +89,7 @@ self.addEventListener("fetch", (event) => {
           }
 
           return networkResponse;
-        }).catch(() => caches.match("./"))
+        })
       );
     })
   );
