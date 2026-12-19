@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Decoder Morse</title>
+<meta name="claude:search" content="App per esercitarsi con il codice Morse. Uno schema ad albero (decoder chart) con un puntino luminoso che si muove a ogni punto o linea, un bottone da premere e uno schermo che mostra le lettere composte. Include modalità esercizio e suono.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f1ec;--fg:#1d1d1f;--card:#fff;--line:#d8d4ca;--acc:#e8590c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141414;--fg:#f2f2f2;--card:#1f1f1f;--line:#333}}
+:root[data-theme="dark"]{--bg:#141414;--fg:#f2f2f2;--card:#1f1f1f;--line:#333}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif;display:flex;justify-content:center}
+main{width:100%;max-width:760px;padding:14px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:1.3rem;letter-spacing:.04em;text-align:center}
+.chart{background:#171717;border-radius:18px;padding:6px}
+svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.ln{stroke:#fff;stroke-width:2;stroke-linecap:round}
+.nd{fill:#fff}
+.lb{fill:#fff;font:700 20px Georgia,serif}
+.st{fill:none;stroke:#fff;stroke-width:2}
+.stt{fill:#fff;font:700 15px Georgia,serif}
+#seq{text-align:center;font:600 1.4rem ui-monospace,Menlo,monospace;min-height:1.8rem;letter-spacing:.2em}
+#screen{background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:72px;padding:12px 14px;font:600 1.9rem ui-monospace,Menlo,monospace;word-break:break-all;letter-spacing:.12em}
+#screen i{opacity:.4;font-style:normal}
+#key{appearance:none;border:0;border-radius:20px;background:var(--acc);color:#fff;font:700 1.3rem Georgia,serif;padding:30px 10px;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#key.on{filter:brightness(1.25);transform:scale(.98)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.row button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:9px 12px;font:inherit}
+.row button.act{border-color:var(--acc);color:var(--acc)}
+#msg{text-align:center;min-height:1.4rem;font-weight:700}
+.ok{color:#2b9a4a}.ko{color:#d6336c}
+label{font-size:.85rem;display:flex;gap:6px;align-items:center}
+</style>
+</head>
+<body>
+<main>
+<h1>DECODER MORSE</h1>
+<div class="chart"><svg id="svg" viewBox="0 0 800 450" role="img" aria-label="Schema decoder Morse"></svg></div>
+<div id="seq"></div>
+<button id="key">PREMI · breve = punto, lungo = linea</button>
+<div id="screen"></div>
+<div id="msg"></div>
+<div class="row">
+<button id="bdel">⌫ Cancella</button>
+<button id="bsp">Spazio</button>
+<button id="bex">Esercizio</button>
+<button id="bsnd" class="act">Suono: sì</button>
+</div>
+<div class="row"><label>Soglia linea <input id="thr" type="range" min="120" max="400" value="220"> <span id="thv">220</span> ms</label></div>
+</main>
+<script>
+const M={E:'.',I:'..',S:'...',H:'....',V:'...-',U:'..-',F:'..-.',A:'.-',R:'.-.',L:'.-..',W:'.--',P:'.--.',J:'.---',T:'-',M:'--',O:'---',N:'-.',D:'-..',B:'-...',X:'-..-',K:'-.-',C:'-.-.',Y:'-.--',G:'--.',Z:'--..',Q:'--.-'};
+const P={'.':[340,100],'..':[250,100],'...':[160,100],'....':[70,100],'...-':[160,170],'..-':[250,170],'..-.':[250,250],
+'.-':[340,170],'.-.':[390,170],'.-..':[440,170],'.--':[340,240],'.--.':[390,240],'.---':[340,310],
+'-':[530,100],'--':[630,100],'---':[730,100],'-.':[530,290],'-..':[530,350],'-...':[530,410],'-..-':[440,350],
+'-.-':[630,290],'-.-.':[630,410],'-.--':[730,290],'--.':[630,190],'--..':[580,190],'--.-':[690,190]};
+const S0=[430,100];
+const pos=c=>c===''?S0:P[c];
+const C={};for(const l in M)C[M[l]]=l;
+const svg=document.getElementById('svg'),NS='http://www.w3.org/2000/svg';
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;svg.appendChild(e);return e}
+for(const c in C){const p=pos(c.slice(0,-1)),q=P[c];el('line',{class:'ln',x1:p[0],y1:p[1],x2:q[0],y2:q[1]})}
+for(const c in C){const q=P[c],par=pos(c.slice(0,-1)),dash=c.slice(-1)==='-',horiz=par[1]===q[1];
+ if(dash)el('rect',{class:'nd',x:q[0]-(horiz?14:5),y:q[1]-(horiz?5:14),width:horiz?28:10,height:horiz?10:28,rx:2});
+ else el('circle',{class:'nd',cx:q[0],cy:q[1],r:6});
+ const lx=horiz?q[0]:q[0]-(dash?16:14),ly=horiz?q[1]-(dash?14:12):q[1]+7;
+ el('text',{class:'lb',x:lx,y:ly,'text-anchor':horiz?'middle':'end'},C[c])}
+el('rect',{class:'st',x:376,y:84,width:108,height:32});
+el('text',{class:'stt',x:430,y:106,'text-anchor':'middle'},'START');
+const glow=el('circle',{cx:S0[0],cy:S0[1],r:16,fill:'#ff7a1a',opacity:.35});
+const dot=el('circle',{cx:S0[0],cy:S0[1],r:9,fill:'#ff7a1a',stroke:'#fff','stroke-width':2});
+let cur=S0.slice(),anim=0;
+function moveTo(t,ms=220){cancelAnimationFrame(anim);const a=cur.slice(),t0=performance.now();
+ (function f(n){const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  cur=[a[0]+(t[0]-a[0])*e,a[1]+(t[1]-a[1])*e];
+  for(const o of [dot,glow]){o.setAttribute('cx',cur[0]);o.setAttribute('cy',cur[1])}
+  if(k<1)anim=requestAnimationFrame(f)})(t0)}
+function shake(){dot.setAttribute('fill','#d6336c');setTimeout(()=>dot.setAttribute('fill','#ff7a1a'),350)}
+
+const key=document.getElementById('key'),seqEl=document.getElementById('seq'),scr=document.getElementById('screen'),msg=document.getElementById('msg');
+let code='',text='',down=0,timer=0,sound=true,ex=false,target='',thr=220,ac,osc,gn;
+function render(){scr.innerHTML=(text||'')+'<i>▏</i>';seqEl.textContent=code.replace(/\./g,'·').replace(/-/g,'–')}
+function tone(on){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ if(on){osc=ac.createOscillator();gn=ac.createGain();osc.frequency.value=600;gn.gain.value=.15;osc.connect(gn);gn.connect(ac.destination);osc.start()}
+ else if(osc){osc.stop();osc=null}}catch(e){}}
+function press(){if(down)return;down=performance.now();clearTimeout(timer);key.classList.add('on');tone(true)}
+function release(){if(!down)return;const d=performance.now()-down;down=0;key.classList.remove('on');tone(false);
+ const n=code+(d<thr?'.':'-');
+ if(C[n]){code=n;moveTo(P[n])}else{code='';shake();moveTo(S0);msg.textContent='Sequenza non valida';msg.className='ko'}
+ render();timer=setTimeout(commit,1000)}
+function commit(){if(!code)return;const l=C[code];text+=l;code='';moveTo(S0);
+ if(ex){if(l===target){msg.textContent='✓ Giusto! '+l;msg.className='ok';text='';newT()}else{msg.textContent='✗ Hai scritto '+l+', cerca '+target;msg.className='ko';text=''}}
+ render()}
+function newT(){const k=Object.keys(M);target=k[Math.floor(Math.random()*k.length)];msg.textContent='Scrivi la lettera: '+target;msg.className=''}
+key.addEventListener('pointerdown',e=>{e.preventDefault();key.setPointerCapture(e.pointerId);press()});
+key.addEventListener('pointerup',release);key.addEventListener('pointercancel',release);
+key.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();press()}});
+addEventListener('keyup',e=>{if(e.code==='Space'){e.preventDefault();release()}});
+document.getElementById('bdel').onclick=()=>{text=text.slice(0,-1);render()};
+document.getElementById('bsp').onclick=()=>{text+=' ';render()};
+document.getElementById('bex').onclick=function(){ex=!ex;this.classList.toggle('act',ex);text='';if(ex)newT();else{msg.textContent='';target=''}render()};
+const bs=document.getElementById('bsnd');bs.onclick=()=>{sound=!sound;bs.textContent='Suono: '+(sound?'sì':'no');bs.classList.toggle('act',sound)};
+const th=document.getElementById('thr');th.oninput=()=>{thr=+th.value;document.getElementById('thv').textContent=thr};
+render();
+</script>
+</body>
+</html>
